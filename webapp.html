@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Research Publications</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #daf6e2;
+        }
+        #container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #navbar {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between; /* Add space between items */
+}
+
+        #navbar a {
+            padding: 10px;
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            border: 1px solid #333;
+            border-radius: 4px;
+            margin-right: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        #researchTitle {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+    display: flex;
+    margin-top: 120px;
+    justify-content: center;
+    background-color: rgb(88, 215, 122);
+    font-weight: bold;
+    padding: 80px; /* Increased padding */
+    border-radius: 10px; /* Rounded corners */
+}
+
+        /* Other CSS styles remain unchanged*/
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="navbar">
+        <a href="index.php?table=publication">All Publications</a>
+        <a href="conference.php?table=conference">Conference</a>
+        <a href="journal.php?table=journal">Journal Paper</a>
+        <a href="author.php?table=author_detail">Author Detail</a>
+        <a href="book_chapter.php?table=book_chapter">Book Chapter</a>
+        <a href="paper_detail.php?table=paper_detail">Paper Detail</a>
+    </div>
+    
+
+    <div id="researchTitle">
+        Research Publications
+    </div>
+
+    <div id="tableContainer" style="display: none;">
+        <table id="dataTable">
+            <thead>
+                <!-- Table headers will be inserted here -->
+            </thead>
+            <tbody id="dataBody">
+                <!-- Table data will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+let originalData = [];
+
+function fetchData(dataType) {
+    $.ajax({
+        url: 'backend.php',
+        type: 'GET',
+        data: { type: dataType },
+        dataType: 'json',
+        success: function(data) {
+            originalData = data;
+            displayData(data);
+            document.getElementById("researchTitle").style.display = "none";
+            document.getElementById("tableContainer").style.display = "block";
+        },
+        error: function(error) {
+            console.log('Error:', error);
+        }
+    });
+}
+
+function showTable(dataType) {
+    fetchData(dataType);
+}
+
+function displayData(data) {
+    var tableHeaders = Object.keys(data[0]);
+    var tableBody = document.getElementById("dataBody");
+    var tableHeader = document.getElementById("dataTable").getElementsByTagName('thead')[0];
+
+    // Clear previous data
+    tableBody.innerHTML = "";
+    tableHeader.innerHTML = "";
+
+    // Create table headers
+    var headerRow = tableHeader.insertRow(0);
+    tableHeaders.forEach(function(header) {
+        var cell = headerRow.insertCell(-1);
+        cell.innerHTML = header;
+    });
+
+    // Create table rows
+    data.forEach(function(item, index) {
+        var row = tableBody.insertRow(index);
+        tableHeaders.forEach(function(header) {
+            var cell = row.insertCell(-1);
+            cell.innerHTML = item[header];
+        });
+    });
+}
+
+function searchData() {
+    var searchText = document.getElementById("searchInput").value.toLowerCase();
+    var filteredData = originalData.filter(function(item) {
+        return Object.values(item).some(function(value) {
+            return value.toLowerCase().includes(searchText);
+        });
+    });
+    displayData(filteredData);
+}
+</script>
+
+</body>
+</html>
